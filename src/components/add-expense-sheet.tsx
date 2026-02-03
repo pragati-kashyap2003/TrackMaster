@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
-import { CalendarIcon, PlusCircle } from "lucide-react"
+import { CalendarIcon } from "lucide-react"
 import { format } from "date-fns"
 
 import { Button } from "@/components/ui/button"
@@ -31,13 +31,13 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { Calendar } from "@/components/ui/calendar"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { expenseCategories } from "@/lib/data"
+import type { Transaction } from "@/lib/data"
 import { useData } from "@/contexts/data-context"
 
 const formSchema = z.object({
@@ -52,12 +52,19 @@ const formSchema = z.object({
   notes: z.string().optional(),
 })
 
-export function AddExpenseSheet() {
+type TransactionSheetProps = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    transaction: Transaction | null;
+}
+
+export function AddExpenseSheet({ open, onOpenChange, transaction: transactionToEdit }: TransactionSheetProps) {
   const { toast } = useToast()
-  const { addTransaction, currency } = useData()
-  const [open, setOpen] = useState(false)
+  const { addTransaction, editTransaction, currency, convertFromUSD } = useData()
   const [datePickerOpen, setDatePickerOpen] = useState(false)
   const datePickerRef = useRef<HTMLDivElement>(null);
+  
+  const isEditMode = !!transactionToEdit;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,36 +89,51 @@ export function AddExpenseSheet() {
     };
   }, [datePickerRef]);
 
+  useEffect(() => {
+    if (open) {
+        if (isEditMode) {
+            const categoryValue = expenseCategories.find(c => c.label === transactionToEdit.category)?.value || '';
+            form.reset({
+                description: transactionToEdit.description,
+                amount: Math.abs(convertFromUSD(transactionToEdit.amount)),
+                category: categoryValue,
+                date: new Date(transactionToEdit.date),
+                notes: transactionToEdit.notes || "",
+            });
+        } else {
+            form.reset({
+                description: "",
+                amount: 0,
+                category: "",
+                date: new Date(),
+                notes: "",
+            });
+        }
+    }
+  }, [open, transactionToEdit, isEditMode, form, currency, convertFromUSD]);
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    addTransaction(values)
-    
-    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
-    const formattedAmount = new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: currency,
-    }).format(values.amount);
+    const transactionData = { ...values, id: transactionToEdit?.id };
 
-    toast({
-      title: "Item Added",
-      description: `${values.description} for ${formattedAmount} has been successfully added.`,
-    })
-    form.reset()
-    setOpen(false)
+    if (isEditMode && transactionToEdit) {
+        editTransaction({ ...values, id: transactionToEdit.id });
+        toast({ title: "Transaction Updated", description: `${values.description} has been successfully updated.` });
+    } else {
+        addTransaction(values);
+        toast({ title: "Transaction Added", description: `${values.description} has been successfully added.` });
+    }
+    
+    onOpenChange(false);
   }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Item
-        </Button>
-      </SheetTrigger>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add a New Transaction</SheetTitle>
+          <SheetTitle>{isEditMode ? 'Edit Transaction' : 'Add a New Transaction'}</SheetTitle>
           <SheetDescription>
-            Fill in the details of your income or expense. Click save when you're done.
+            {isEditMode ? 'Update the details of your transaction.' : "Fill in the details of your income or expense. Click save when you're done."}
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -136,7 +158,7 @@ export function AddExpenseSheet() {
                 <FormItem>
                   <FormLabel>Amount</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="0.00" {...field} />
+                    <Input type="number" placeholder="0.00" {...field} step="0.01"/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -148,7 +170,7 @@ export function AddExpenseSheet() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Category</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a category" />
@@ -199,7 +221,7 @@ export function AddExpenseSheet() {
                                 mode="single"
                                 selected={field.value}
                                 onSelect={(date) => {
-                                field.onChange(date)
+                                if (date) field.onChange(date)
                                 setDatePickerOpen(false)
                                 }}
                                 disabled={(date) =>
@@ -228,8 +250,8 @@ export function AddExpenseSheet() {
               )}
             />
             <div className="flex justify-end gap-2 pt-4">
-                 <Button variant="ghost" type="button" onClick={() => { form.reset(); setOpen(false); }}>Cancel</Button>
-                 <Button type="submit">Save</Button>
+                 <Button variant="ghost" type="button" onClick={() => onOpenChange(false)}>Cancel</Button>
+                 <Button type="submit">{isEditMode ? 'Save Changes' : 'Save'}</Button>
             </div>
           </form>
         </Form>

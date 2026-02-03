@@ -8,15 +8,16 @@ export type Transaction = {
   amount: number;
   category: string;
   status: 'Completed' | 'Pending' | 'Failed';
+  notes?: string;
 };
 
 export const transactions: Transaction[] = [
     { id: 'TXN001', date: '2024-07-28', description: 'Monthly Rent', amount: -1200.00, category: 'Housing', status: 'Completed' },
-    { id: 'TXN002', date: '2024-07-27', description: 'Groceries from Walmart', amount: -150.75, category: 'Food', status: 'Completed' },
+    { id: 'TXN002', date: '2024-07-27', description: 'Groceries from Walmart', amount: -150.75, category: 'Food', status: 'Completed', notes: 'Weekly grocery shopping' },
     { id: 'TXN003', date: '2024-07-26', description: 'Salary Deposit', amount: 2500.00, category: 'Income', status: 'Completed' },
     { id: 'TXN004', date: '2024-07-26', description: 'Dinner at Italian Place', amount: -65.50, category: 'Food', status: 'Completed' },
     { id: 'TXN005', date: '2024-07-25', description: 'Gasoline for Car', amount: -55.20, category: 'Transport', status: 'Completed' },
-    { id: 'TXN006', date: '2024-07-24', description: 'Movie Tickets', amount: -30.00, category: 'Entertainment', status: 'Pending' },
+    { id: 'TXN006', date: '2024-07-24', description: 'Movie Tickets', amount: -30.00, category: 'Entertainment', status: 'Pending', notes: 'Tickets for Oppenheimer' },
     { id: 'TXN007', date: '2024-07-23', description: 'New T-shirt from H&M', amount: -25.00, category: 'Shopping', status: 'Completed' },
     { id: 'TXN008', date: '2024-07-22', description: 'Electricity Bill', amount: -85.00, category: 'Housing', status: 'Completed' },
     { id: 'TXN009', date: '2024-07-21', description: 'Pharmacy', amount: -20.00, category: 'Health', status: 'Completed' },

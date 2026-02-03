@@ -15,13 +15,19 @@ const conversionRates: { [key: string]: number } = {
 
 type Currency = 'INR' | 'USD' | 'EUR' | 'GBP';
 
+type NewTransaction = Omit<Transaction, 'id' | 'status' | 'amount'> & { amount: number };
+type EditableTransaction = Omit<Transaction, 'status' | 'amount'> & { id: string; amount: number };
+
 interface DataContextType {
   transactions: Transaction[];
   budgets: Budget[];
   currency: Currency;
   setCurrency: (currency: Currency) => void;
-  addTransaction: (transaction: Omit<Transaction, 'id' | 'status' | 'amount'> & { amount: number }) => void;
+  addTransaction: (transaction: NewTransaction) => void;
+  editTransaction: (transaction: EditableTransaction) => void;
+  deleteTransaction: (transactionId: string) => void;
   formatCurrency: (amountInUSD: number) => string;
+  convertFromUSD: (amountInUSD: number) => number;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -60,7 +66,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   }, [transactions, updateBudgets]);
 
 
-  const addTransaction = (transaction: Omit<Transaction, 'id' | 'status' | 'amount'> & { amount: number }) => {
+  const addTransaction = (transaction: NewTransaction) => {
     // When adding a transaction, the amount is in the current currency. Convert it to USD for storage.
     const amountInUSD = convertToUSD(transaction.amount, currency);
     const categoryLabel = expenseCategories.find(c => c.value === transaction.category)?.label || transaction.category;
@@ -75,6 +81,23 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     setTransactions(prev => [newTransaction, ...prev]);
   };
 
+  const editTransaction = (transaction: EditableTransaction) => {
+    const amountInUSD = convertToUSD(transaction.amount, currency);
+    const categoryLabel = expenseCategories.find(c => c.value === transaction.category)?.label || transaction.category;
+
+    const updatedTransaction: Transaction = {
+        ...transaction,
+        category: categoryLabel,
+        amount: categoryLabel === 'Income' ? amountInUSD : -amountInUSD,
+        status: 'Completed',
+    };
+    setTransactions(prev => prev.map(t => t.id === transaction.id ? updatedTransaction : t));
+  };
+
+  const deleteTransaction = (transactionId: string) => {
+      setTransactions(prev => prev.filter(t => t.id !== transactionId));
+  };
+
   const formatCurrency = (amountInUSD: number) => {
     const rate = conversionRates[currency] || 1;
     const convertedAmount = amountInUSD * rate;
@@ -84,10 +107,15 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       currency: currency,
     }).format(convertedAmount);
   };
+  
+  const convertFromUSD = (amountInUSD: number) => {
+      const rate = conversionRates[currency] || 1;
+      return amountInUSD * rate;
+  }
 
 
   return (
-    <DataContext.Provider value={{ transactions, budgets, currency, setCurrency, addTransaction, formatCurrency }}>
+    <DataContext.Provider value={{ transactions, budgets, currency, setCurrency, addTransaction, editTransaction, deleteTransaction, formatCurrency, convertFromUSD }}>
       {children}
     </DataContext.Provider>
   );
