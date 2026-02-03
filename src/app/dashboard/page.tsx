@@ -1,3 +1,4 @@
+"use client";
 import {
   Card,
   CardContent,
@@ -13,19 +14,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, DollarSign, CreditCard } from "lucide-react";
 import Link from "next/link";
-import { transactions, monthlyChartData } from "@/lib/data";
+import { transactions } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import {
   ChartTooltip,
   ChartTooltipContent,
   ChartContainer,
-  ChartStyle,
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { monthlyChartData } from "@/lib/data";
 
 const chartConfig = {
   expenses: {
