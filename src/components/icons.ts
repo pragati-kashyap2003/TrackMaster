@@ -1,0 +1,41 @@
+import {
+  LayoutDashboard,
+  ArrowLeftRight,
+  Settings,
+  Lightbulb,
+  Wallet,
+  ChevronLeft,
+  Users,
+  MoreVertical,
+  PiggyBank,
+  AreaChart,
+  Home,
+  ShoppingBag,
+  UtensilsCrossed,
+  HeartPulse,
+  Car,
+  Plane,
+  Gift,
+  Menu
+} from 'lucide-react';
+
+export const Icons = {
+  logo: Wallet,
+  dashboard: LayoutDashboard,
+  transactions: ArrowLeftRight,
+  budgets: PiggyBank,
+  settings: Settings,
+  aiTips: Lightbulb,
+  chevronLeft: ChevronLeft,
+  user: Users,
+  more: MoreVertical,
+  areaChart: AreaChart,
+  home: Home,
+  shopping: ShoppingBag,
+  food: UtensilsCrossed,
+  health: HeartPulse,
+  transport: Car,
+  travel: Plane,
+  entertainment: Gift,
+  menu: Menu
+};
