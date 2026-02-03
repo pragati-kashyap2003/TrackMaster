@@ -57,6 +57,7 @@ export function AddExpenseSheet() {
   const { toast } = useToast()
   const { addTransaction, currency } = useData()
   const [open, setOpen] = useState(false)
+  const [datePickerOpen, setDatePickerOpen] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -161,7 +162,7 @@ export function AddExpenseSheet() {
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Date</FormLabel>
-                  <Popover>
+                  <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -184,7 +185,13 @@ export function AddExpenseSheet() {
                       <Calendar
                         mode="single"
                         selected={field.value}
-                        onSelect={field.onChange}
+                        onSelect={(date) => {
+                          field.onChange(date)
+                          setDatePickerOpen(false)
+                        }}
+                        disabled={(date) =>
+                          date > new Date() || date < new Date("1900-01-01")
+                        }
                         initialFocus
                       />
                     </PopoverContent>
