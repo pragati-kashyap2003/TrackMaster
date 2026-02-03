@@ -1,3 +1,4 @@
+
 import { Icons } from "@/components/icons";
 
 export type Transaction = {
@@ -31,11 +32,11 @@ export type Budget = {
 };
 
 export const budgets: Budget[] = [
-    { id: 'BUD001', name: 'Food & Groceries', limit: 600, spent: 430.25, icon: 'food' },
+    { id: 'BUD001', name: 'Food', limit: 600, spent: 430.25, icon: 'food' },
     { id: 'BUD002', name: 'Shopping', limit: 250, spent: 175.50, icon: 'shopping' },
-    { id: 'BUD003', name: 'Transportation', limit: 150, spent: 95.80, icon: 'transport' },
+    { id: 'BUD003', name: 'Transport', limit: 150, spent: 95.80, icon: 'transport' },
     { id: 'BUD004', name: 'Entertainment', limit: 100, spent: 110.00, icon: 'entertainment' },
-    { id: 'BUD005', name: 'Housing & Utilities', limit: 1350, spent: 1285.00, icon: 'home' },
+    { id: 'BUD005', name: 'Housing', limit: 1350, spent: 1285.00, icon: 'home' },
     { id: 'BUD006', name: 'Health', limit: 120, spent: 45.00, icon: 'health' },
     { id: 'BUD007', name: 'Fuel', limit: 100, spent: 55.20, icon: 'fuel' },
 ];
@@ -81,11 +82,11 @@ export const transactionHistoryForAI = `
 `;
 
 export const budgetGoalsForAI = `
-- Food & Groceries: $600/month
+- Food: $600/month
 - Shopping: $250/month
-- Transportation: $150/month
+- Transport: $150/month
 - Entertainment: $100/month
-- Housing & Utilities: $1350/month
+- Housing: $1350/month
 - Health: $120/month
 - Fuel: $100/month
 `;

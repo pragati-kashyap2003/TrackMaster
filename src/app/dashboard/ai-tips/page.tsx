@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import { getFinancialTips, FinancialTipsInput } from "@/ai/flows/ai-powered-financial-tips";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { Lightbulb, Sparkles, Loader2 } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { transactionHistoryForAI, budgetGoalsForAI } from "@/lib/data";
+import { useData } from "@/contexts/data-context";
 
 const formSchema = z.object({
   transactionHistory: z.string().min(10, "Please provide more transaction history."),
@@ -27,14 +28,31 @@ const formSchema = z.object({
 export default function AITipsPage() {
   const [tips, setTips] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { transactions, budgets, currency, formatCurrency } = useData();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      transactionHistory: transactionHistoryForAI,
-      budgetGoals: budgetGoalsForAI,
+      transactionHistory: "",
+      budgetGoals: "",
     },
   });
+
+  useEffect(() => {
+    const transactionHistoryForAI = transactions.map(t => 
+      `- ${t.date}, ${t.description}, ${formatCurrency(t.amount)}, ${t.category}`
+    ).join('\n');
+
+    const budgetGoalsForAI = budgets.map(b => 
+      `- ${b.name}: ${formatCurrency(b.limit)}/month`
+    ).join('\n');
+
+    form.reset({
+      transactionHistory: transactionHistoryForAI,
+      budgetGoals: budgetGoalsForAI,
+    });
+  }, [transactions, budgets, currency, form, formatCurrency]);
+
 
   const { isSubmitting } = useFormState({ control: form.control });
 
@@ -70,8 +88,7 @@ export default function AITipsPage() {
             <CardHeader>
               <CardTitle>Your Financial Data</CardTitle>
               <CardDescription>
-                Provide your transaction history and budget goals for the AI to analyze.
-                We've pre-filled this with your sample data.
+                This is your current financial data. The AI will use it to generate tips.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">

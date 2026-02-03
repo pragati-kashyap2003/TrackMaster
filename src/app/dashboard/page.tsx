@@ -1,3 +1,4 @@
+
 "use client";
 import {
   Card,
@@ -17,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, DollarSign, CreditCard } from "lucide-react";
 import Link from "next/link";
-import { transactions } from "@/lib/data";
+import { useData } from "@/contexts/data-context";
 import { cn } from "@/lib/utils";
 import {
   ChartTooltip,
@@ -25,7 +26,6 @@ import {
   ChartContainer,
 } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
-import { monthlyChartData } from "@/lib/data";
 
 const chartConfig = {
   expenses: {
@@ -35,6 +35,8 @@ const chartConfig = {
 }
 
 export default function DashboardPage() {
+  const { transactions, formatCurrency, currency } = useData();
+
   const totalIncome = transactions
     .filter((t) => t.amount > 0)
     .reduce((acc, t) => acc + t.amount, 0);
@@ -44,6 +46,20 @@ export default function DashboardPage() {
   const totalBalance = totalIncome + totalExpenses;
 
   const recentTransactions = transactions.slice(0, 5);
+  
+  const monthlyChartData = transactions
+    .filter(t => t.amount < 0)
+    .reduce((acc, t) => {
+        const existing = acc.find(item => item.category === t.category);
+        const amountInCurrentCurrency = Math.abs(t.amount * (currency === 'INR' ? 83.5 : 1)); // Simplified conversion
+        if (existing) {
+            existing.expenses += Math.abs(t.amount);
+        } else {
+            acc.push({ category: t.category, expenses: Math.abs(t.amount) });
+        }
+        return acc;
+    }, [] as { category: string; expenses: number }[]);
+
 
   return (
     <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
@@ -54,7 +70,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalBalance)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalBalance)}</div>
             <p className="text-xs text-muted-foreground">
               Your current account balance
             </p>
@@ -66,7 +82,7 @@ export default function DashboardPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(totalIncome)}</div>
+            <div className="text-2xl font-bold">{formatCurrency(totalIncome)}</div>
             <p className="text-xs text-muted-foreground">+20.1% from last month</p>
           </CardContent>
         </Card>
@@ -76,7 +92,7 @@ export default function DashboardPage() {
             <CreditCard className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Math.abs(totalExpenses))}</div>
+            <div className="text-2xl font-bold">{formatCurrency(Math.abs(totalExpenses))}</div>
             <p className="text-xs text-muted-foreground">+10.5% from last month</p>
           </CardContent>
         </Card>
@@ -104,11 +120,11 @@ export default function DashboardPage() {
                     tickLine={false}
                     axisLine={false}
                     tickMargin={10}
-                    tickFormatter={(value) => `$${value}`}
+                    tickFormatter={(value) => formatCurrency(value / (currency === 'INR' ? 83.5 : 1)).replace(/₹|,|\.00/g, '')}
                  />
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent indicator="dot" />}
+                  content={<ChartTooltipContent indicator="dot" formatter={(value, name, props) => [formatCurrency(props.payload.expenses), 'Expenses']} />}
                 />
                 <Bar dataKey="expenses" fill="var(--color-expenses)" radius={4} />
               </BarChart>
@@ -145,11 +161,11 @@ export default function DashboardPage() {
                   <TableCell>
                     <div className="font-medium">{transaction.description}</div>
                     <div className="text-sm text-muted-foreground">
-                      {transaction.date}
+                      {new Date(transaction.date).toLocaleDateString()}
                     </div>
                   </TableCell>
                   <TableCell className={cn("text-right font-medium", transaction.amount > 0 ? 'text-green-600' : 'text-foreground')}>
-                    {transaction.amount > 0 ? '+' : ''}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(transaction.amount)}
+                    {transaction.amount > 0 ? '+' : ''}{formatCurrency(transaction.amount)}
                   </TableCell>
                 </TableRow>
               ))}

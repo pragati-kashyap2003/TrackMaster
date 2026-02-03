@@ -1,3 +1,6 @@
+
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,11 +12,13 @@ import {
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Icons } from "@/components/icons";
-import { budgets } from "@/lib/data";
+import { useData } from "@/contexts/data-context";
 import { cn } from "@/lib/utils";
 import { PlusCircle } from "lucide-react";
 
 export default function BudgetsPage() {
+  const { budgets, formatCurrency } = useData();
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -51,7 +56,7 @@ export default function BudgetsPage() {
                 <div className="flex-1">
                   <CardTitle>{budget.name}</CardTitle>
                   <CardDescription>
-                    Spent {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(budget.spent)} of {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(budget.limit)}
+                    Spent {formatCurrency(budget.spent)} of {formatCurrency(budget.limit)}
                   </CardDescription>
                 </div>
               </CardHeader>
@@ -61,8 +66,8 @@ export default function BudgetsPage() {
               <CardFooter className="pt-4">
                 <p className={cn("text-sm font-medium", remaining < 0 ? "text-destructive" : "text-muted-foreground")}>
                   {remaining >= 0
-                    ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(remaining)} left`
-                    : `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Math.abs(remaining))} over budget`}
+                    ? `${formatCurrency(remaining)} left`
+                    : `${formatCurrency(Math.abs(remaining))} over budget`}
                 </p>
               </CardFooter>
             </Card>

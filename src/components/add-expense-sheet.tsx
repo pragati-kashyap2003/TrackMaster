@@ -1,5 +1,7 @@
+
 "use client"
 
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -10,7 +12,6 @@ import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -38,6 +39,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 import { expenseCategories } from "@/lib/data"
+import { useData } from "@/contexts/data-context"
 
 const formSchema = z.object({
   description: z.string().min(2, {
@@ -53,6 +55,9 @@ const formSchema = z.object({
 
 export function AddExpenseSheet() {
   const { toast } = useToast()
+  const { addTransaction, currency } = useData()
+  const [open, setOpen] = useState(false)
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -65,26 +70,34 @@ export function AddExpenseSheet() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values)
+    addTransaction(values)
+    
+    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+    const formattedAmount = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: currency,
+    }).format(values.amount);
+
     toast({
-      title: "Expense Added",
-      description: `${values.description} for $${values.amount} has been successfully added.`,
+      title: "Item Added",
+      description: `${values.description} for ${formattedAmount} has been successfully added.`,
     })
-    // Here you would typically call a server action or API to save the data
+    form.reset()
+    setOpen(false)
   }
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Expense
+          <PlusCircle className="mr-2 h-4 w-4" /> Add Item
         </Button>
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Add a New Expense</SheetTitle>
+          <SheetTitle>Add a New Transaction</SheetTitle>
           <SheetDescription>
-            Fill in the details of your expense. Click save when you're done.
+            Fill in the details of your income or expense. Click save when you're done.
           </SheetDescription>
         </SheetHeader>
         <Form {...form}>
@@ -194,8 +207,8 @@ export function AddExpenseSheet() {
               )}
             />
             <div className="flex justify-end gap-2 pt-4">
-                 <Button variant="ghost" type="button" onClick={() => form.reset()}>Reset</Button>
-                 <Button type="submit">Save Expense</Button>
+                 <Button variant="ghost" type="button" onClick={() => { form.reset(); setOpen(false); }}>Cancel</Button>
+                 <Button type="submit">Save</Button>
             </div>
           </form>
         </Form>

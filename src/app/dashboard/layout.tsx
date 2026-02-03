@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -26,6 +27,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
+import { DataProvider } from '@/contexts/data-context';
+import { CurrencySwitcher } from '@/components/currency-switcher';
 
 
 const navItems = [
@@ -39,61 +42,66 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
-            <Icons.logo className="h-6 w-6 text-primary" />
-            <span className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">TrackMaster</span>
-          </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={{ children: item.label }}
-                  className={cn(pathname === item.href ? 'bg-primary/10 text-primary hover:text-primary' : 'hover:bg-accent/50')}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
+    <DataProvider>
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarHeader>
+            <Link href="/dashboard" className="flex items-center gap-2 font-bold text-lg">
+              <Icons.logo className="h-6 w-6 text-primary" />
+              <span className="text-sidebar-foreground group-data-[collapsible=icon]:hidden">TrackMaster</span>
+            </Link>
+          </SidebarHeader>
+          <SidebarContent>
             <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton asChild tooltip={{children: "Settings"}}>
-                        <Link href="#">
-                            <Icons.settings />
-                            <span>Settings</span>
-                        </Link>
-                    </SidebarMenuButton>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={{ children: item.label }}
+                    className={cn(pathname === item.href ? 'bg-primary/10 text-primary hover:text-primary' : 'hover:bg-accent/50')}
+                  >
+                    <Link href={item.href}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
+              ))}
             </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 sticky top-0 z-30">
-          <div className="flex items-center gap-4">
-            <SidebarTrigger className="md:hidden" />
-            <h1 className="text-xl font-semibold font-headline hidden sm:block">
-              {navItems.find(item => item.href === pathname)?.label || 'Dashboard'}
-            </h1>
-          </div>
-          <UserNav />
-        </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
-            {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+          </SidebarContent>
+          <SidebarFooter>
+              <SidebarMenu>
+                  <SidebarMenuItem>
+                      <SidebarMenuButton asChild tooltip={{children: "Settings"}}>
+                          <Link href="#">
+                              <Icons.settings />
+                              <span>Settings</span>
+                          </Link>
+                      </SidebarMenuButton>
+                  </SidebarMenuItem>
+              </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 sticky top-0 z-30">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="md:hidden" />
+              <h1 className="text-xl font-semibold font-headline hidden sm:block">
+                {navItems.find(item => item.href === pathname)?.label || 'Dashboard'}
+              </h1>
+            </div>
+            <div className="flex items-center gap-4">
+              <CurrencySwitcher />
+              <UserNav />
+            </div>
+          </header>
+          <main className="flex-1 p-4 md:p-6 lg:p-8">
+              {children}
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </DataProvider>
   );
 }
 

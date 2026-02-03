@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -23,11 +26,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
-import { transactions } from "@/lib/data";
+import { useData } from "@/contexts/data-context";
 import { cn } from "@/lib/utils";
 import { AddExpenseSheet } from "@/components/add-expense-sheet";
 
 export default function TransactionsPage() {
+  const { transactions, formatCurrency } = useData();
   return (
     <Card>
       <CardHeader>
@@ -67,7 +71,7 @@ export default function TransactionsPage() {
                     <Badge variant={transaction.status === 'Completed' ? 'default' : 'secondary'} className={cn(transaction.status === 'Completed' && 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300', transaction.status === 'Pending' && 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300')}>{transaction.status}</Badge>
                 </TableCell>
                 <TableCell className={cn("text-right font-semibold", transaction.amount > 0 ? 'text-green-600 dark:text-green-400' : 'text-foreground')}>
-                   {transaction.amount > 0 ? '+' : ''}{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(transaction.amount)}
+                   {transaction.amount > 0 ? '+' : ''}{formatCurrency(transaction.amount)}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
