@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -34,7 +34,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
@@ -58,6 +57,7 @@ export function AddExpenseSheet() {
   const { addTransaction, currency } = useData()
   const [open, setOpen] = useState(false)
   const [datePickerOpen, setDatePickerOpen] = useState(false)
+  const datePickerRef = useRef<HTMLDivElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,6 +69,19 @@ export function AddExpenseSheet() {
       notes: "",
     },
   })
+  
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (datePickerRef.current && !datePickerRef.current.contains(event.target as Node)) {
+        setDatePickerOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [datePickerRef]);
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     addTransaction(values)
@@ -162,8 +175,7 @@ export function AddExpenseSheet() {
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Date</FormLabel>
-                  <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                    <PopoverTrigger asChild>
+                  <div className="relative" ref={datePickerRef}>
                       <FormControl>
                         <Button
                           variant={"outline"}
@@ -171,6 +183,7 @@ export function AddExpenseSheet() {
                             "w-full pl-3 text-left font-normal",
                             !field.value && "text-muted-foreground"
                           )}
+                          onClick={() => setDatePickerOpen(!datePickerOpen)}
                         >
                           {field.value ? (
                             format(field.value, "PPP")
@@ -180,22 +193,23 @@ export function AddExpenseSheet() {
                           <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                         </Button>
                       </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={(date) => {
-                          field.onChange(date)
-                          setDatePickerOpen(false)
-                        }}
-                        disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                      {datePickerOpen && (
+                         <div className="absolute z-10 mt-1 w-auto rounded-md border bg-card p-0 shadow-lg">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={(date) => {
+                                field.onChange(date)
+                                setDatePickerOpen(false)
+                                }}
+                                disabled={(date) =>
+                                date > new Date() || date < new Date("1900-01-01")
+                                }
+                                initialFocus
+                            />
+                         </div>
+                      )}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
