@@ -37,6 +37,7 @@ export const budgets: Budget[] = [
     { id: 'BUD004', name: 'Entertainment', limit: 100, spent: 110.00, icon: 'entertainment' },
     { id: 'BUD005', name: 'Housing & Utilities', limit: 1350, spent: 1285.00, icon: 'home' },
     { id: 'BUD006', name: 'Health', limit: 120, spent: 45.00, icon: 'health' },
+    { id: 'BUD007', name: 'Fuel', limit: 100, spent: 55.20, icon: 'fuel' },
 ];
 
 export const expenseCategories = [
@@ -47,6 +48,7 @@ export const expenseCategories = [
     { value: 'health', label: 'Health', icon: Icons.health },
     { value: 'entertainment', label: 'Entertainment', icon: Icons.entertainment },
     { value: 'travel', label: 'Travel', icon: Icons.travel },
+    { value: 'fuel', label: 'Fuel', icon: Icons.fuel },
     { value: 'income', label: 'Income', icon: Icons.areaChart }
 ];
 
@@ -57,6 +59,7 @@ export const monthlyChartData = [
   { category: 'Entertainment', expenses: 110 },
   { category: 'Housing', expenses: 1285 },
   { category: 'Health', expenses: 45 },
+  { category: 'Fuel', expenses: 55 },
 ];
 
 export const transactionHistoryForAI = `
@@ -84,4 +87,5 @@ export const budgetGoalsForAI = `
 - Entertainment: $100/month
 - Housing & Utilities: $1350/month
 - Health: $120/month
+- Fuel: $100/month
 `;

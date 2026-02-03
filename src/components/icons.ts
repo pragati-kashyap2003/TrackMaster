@@ -16,7 +16,8 @@ import {
   Car,
   Plane,
   Gift,
-  Menu
+  Menu,
+  Fuel
 } from 'lucide-react';
 
 export const Icons = {
@@ -37,5 +38,6 @@ export const Icons = {
   transport: Car,
   travel: Plane,
   entertainment: Gift,
-  menu: Menu
+  menu: Menu,
+  fuel: Fuel
 };
