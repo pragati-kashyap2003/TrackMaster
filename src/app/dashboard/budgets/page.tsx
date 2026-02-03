@@ -33,6 +33,7 @@ export default function BudgetsPage() {
         {budgets.map((budget) => {
           const percentage = (budget.spent / budget.limit) * 100;
           const remaining = budget.limit - budget.spent;
+          const Icon = Icons[budget.icon];
 
           let progressColorClass = "bg-primary";
           if (percentage > 90) {
@@ -45,7 +46,7 @@ export default function BudgetsPage() {
             <Card key={budget.id} className="flex flex-col">
               <CardHeader className="flex-row items-center gap-4 space-y-0 pb-4">
                 <div className="p-3 rounded-full bg-primary/10">
-                   {budget.icon && <Icons[budget.icon] className="h-6 w-6 text-primary" />}
+                   {Icon && <Icon className="h-6 w-6 text-primary" />}
                 </div>
                 <div className="flex-1">
                   <CardTitle>{budget.name}</CardTitle>
